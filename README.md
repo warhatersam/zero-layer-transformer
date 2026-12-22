@@ -1,23 +1,25 @@
 # Zero-layer transformer
 
-I trained a NumPy next-token model on the LaTeX source of the ATLAS Higgs discovery paper. It only learns an embedding and an unembedding. With no attention or context beyond the current token, it acts like a low-rank bigram model.
+Trained a zero-layer transformer on the LaTeX source of the ATLAS Higgs boson discovery paper. The model consists of two matrices, an embedding and an unembedding, implemented in NumPy with cross-entropy loss:
 
-## What it learned
+$$z=W^{(U)}W^{(E)}x.$$
 
-All three expected continuations ranked first: `Hi` → `##ggs`, `##oso` → `##n`, and `##ua` → `##rk`. Their probabilities were just 0.038%, 0.022%, and 0.0038%. The model picked up the patterns, but its predictions were far from confident.
+There is no attention or dependence on previous tokens beyond the current input token. The model learns bigram statistics.
 
-![Top five continuations after each of three WordPiece tokens.](figures/next-token-probabilities.png)
+## Predictions
 
-Each panel has its own probability scale. These examples are from the training text, not held-out data.
+![Five most probable next tokens for three inputs](figures/next-token-probabilities.png)
 
-## Run it
+For the input tokens `Hi`, `##oso` and `##ua`, the most probable next tokens in the saved model are `##ggs`, `##n` and `##rk`, respectively. The probabilities are 0.038%, 0.022% and 0.0038%. The examples come from the training text and the probabilities are quite low.
 
-```sh
+## Code
+
+~~~sh
 pip install -r requirements.txt
 python network4.py path/to/TheATLASJulyPaper.tex
 python test.py
-```
+~~~
 
-Training uses the `bert-base-cased` tokenizer and saves `trained.npz`. The full paper uses a lot of memory because the inputs are dense one-hot vectors.
+The training script uses the `bert-base-cased` tokenizer and saves `trained.npz`. Training on the full paper can use several GB of memory because the tokens are represented by dense one-hot vectors.
 
-Based on PHY359 coursework at U of T. Text: [ATLAS Collaboration (2012), arXiv:1207.7214](https://arxiv.org/abs/1207.7214).
+PHY359, University of Toronto. Text source: [ATLAS Collaboration (2012), arXiv:1207.7214](https://arxiv.org/abs/1207.7214).
