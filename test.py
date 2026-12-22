@@ -12,16 +12,15 @@ net = network4.Network(dv, dh)
 net.W1 = saved["W1"]
 net.W2 = saved["W2"]
 
-words = ["Hi", "A"]
+words = ["Hi", "##oso", "##ua"]
+tokenizer = AutoTokenizer.from_pretrained("bert-base-cased")
 
 for word in words:
     print(word)
-    tokenizer = AutoTokenizer.from_pretrained("bert-base-cased")
-    tokens = tokenizer.tokenize(word)
-    id1 = tokenizer.convert_tokens_to_ids(tokens)
+    token_id = tokenizer.convert_tokens_to_ids(word)
 
     x = np.zeros(dv)
-    x[id1[0]] = 1
+    x[token_id] = 1
     h, z = net.feedforward(x)
     q = net.softmax(z)
     indices  = np.argsort(q)[-5:][::-1]
